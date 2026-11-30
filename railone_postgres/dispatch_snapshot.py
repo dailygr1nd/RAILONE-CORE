@@ -81,6 +81,11 @@ class PostgresDispatchSnapshotReader:
             for ranked in plan.ranked_routes
         ):
             raise PermissionError("signed RTT route does not match the verified plan ranking")
+        # A valid historical ranking is not current permission to dispatch.
+        # Reject before endpoint resolution, wrapper admission or fence reservation.
+        epoch = int(instant.timestamp())
+        if not route["telemetry_observed_at"] <= epoch < route["telemetry_expires_at"]:
+            raise PermissionError("ROUTE_TELEMETRY_NOT_CURRENT")
 
         payer, recipient = utt["payer"], utt["beneficiary"]
         sender_uid, recipient_uid = payer["actor_id"], recipient["actor_id"]

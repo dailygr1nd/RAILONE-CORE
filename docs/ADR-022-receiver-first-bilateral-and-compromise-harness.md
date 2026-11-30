@@ -1,8 +1,8 @@
 # ADR-022 — Receiver-First Bilateral Authority and Compromised-Institution Sandbox
 
-**Status:** Proposed sandbox hardening; Python conformance validated, live PostgreSQL validation pending.
+**Status:** SUPERSEDED — historical receiver-first v2 design. Do not implement or admit this profile for new P2P execution. See ADR-023, ADR-024, ADR-025 and `v018-beneficiary-verification.md` for the sender-first lineage and strict v4 sandbox profile.
 
-**Supersedes for P2P sandbox traffic:** legacy ETK-S-first timing documented in ADR-003. **Does not supersede:** economic-effect fencing, immutable RTT birth evidence, provider-outcome reconciliation, or partner adapters.
+**Historical supersession claim (no longer normative):** legacy ETK-S-first timing documented in ADR-003. **Does not supersede:** economic-effect fencing, immutable RTT birth evidence, provider-outcome reconciliation, or partner adapters.
 
 ## 1. Required P2P lifecycle
 

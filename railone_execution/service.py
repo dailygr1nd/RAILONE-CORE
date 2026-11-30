@@ -223,17 +223,25 @@ class RttAttemptService:
             raise PlanNotExecutableError("attempt limit exhausted")
 
         by_id = {route.candidate.route_id: route for route in plan.ranked_routes}
+        affordable = tuple(
+            by_id[route_id]
+            for route_id in plan.remaining_route_ids
+            if by_id[route_id].candidate.estimated_cost_minor
+            <= plan.routing_budget_remaining_minor
+        )
+        if not affordable:
+            raise PlanNotExecutableError("no affordable route remains")
+        # RTT and persisted plan routes encode telemetry at whole UTC seconds.
+        # Apply that same conservative validity window before minting an RTT.
+        epoch = int(instant.timestamp())
         selected = next(
-            (
-                by_id[route_id]
-                for route_id in plan.remaining_route_ids
-                if by_id[route_id].candidate.estimated_cost_minor
-                <= plan.routing_budget_remaining_minor
-            ),
+            (ranked for ranked in affordable
+             if int(ranked.candidate.telemetry_observed_at.timestamp()) <= epoch
+             < int(ranked.candidate.telemetry_expires_at.timestamp())),
             None,
         )
         if selected is None:
-            raise PlanNotExecutableError("no affordable route remains")
+            raise PlanNotExecutableError("ROUTE_TELEMETRY_NOT_CURRENT")
         attempt_number = plan.attempts_used + 1
         rtt_material = {
             "utt_id": utt_id,
