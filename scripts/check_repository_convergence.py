@@ -71,6 +71,7 @@ EXPECTED_MIGRATIONS = [
     "0018_receiving_mandates.sql",
     "0019_economic_fence_hash_chain.sql",
     "0020_correlated_settlement_evidence.sql",
+    "0021_institutional_identity_admission.sql",
 ]
 
 
@@ -103,7 +104,7 @@ def validate() -> list[str]:
     migrations = sorted(path.name for path in (ROOT / "migrations").glob("*.sql"))
     if migrations != EXPECTED_MIGRATIONS:
         errors.append(
-            "migration chain differs from extended immutable 0001-0020 sequence: "
+            "migration chain differs from extended immutable 0001-0021 sequence: "
             + ", ".join(migrations)
         )
 
